@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ชีพจร</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ชีพจร">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11191e);--ink:light-dark(#14252e,#e9f1f4);--mut:light-dark(#54666f,#9fb2bb);--line:light-dark(#d9e2e6,#2a3840);--fill:light-dark(#edf3f5,#1c282f);--heart:light-dark(#c4460c,#ff9350);--btn:light-dark(#0f4a63,#cfe9f4);--btnink:light-dark(#fff,#0d2733);
+--good:#14775a;--mid:#99600f;--low:#a83a2b;--none:#0f4f6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Thonburi","Sukhumvit Set","Loma",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}h2{font-size:21px;line-height:1.3}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--fill);cursor:pointer;font-weight:600}
+button.p{background:var(--btn);color:var(--btnink)}button.w{width:100%}button.danger{color:var(--heart)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--heart);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--good);flex:none}
+label{display:block;font-size:14px;color:var(--mut)}label>input,label>select{color:var(--ink);font-size:16px;margin-top:4px}
+main{max-width:680px;margin:auto}
+section{padding:26px 20px;border-bottom:1px solid var(--line)}section>*+*{margin-top:12px}
+.mut{color:var(--mut);font-size:14px}.num{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.row.wrap{flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.big{font-size:34px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:18px;border-radius:9px;background:var(--fill);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--heart);border-radius:9px}
+.bar b{position:absolute;top:0;bottom:0;border:2px solid var(--ink);border-radius:9px}
+.bar.s i{background:#2785b0}
+.list>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.list>div:first-child{border:0}
+.hero{color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 0;position:relative;overflow:hidden}
+.hero button{background:#ffffff26;color:#fff}.hero .score{font-size:128px;line-height:1;font-weight:800;letter-spacing:-5px;font-variant-numeric:tabular-nums;margin-top:22px}
+.hero .score small{font-size:40px;letter-spacing:0}.hero h1{font-size:24px;line-height:1.3}.hero p{max-width:34em;margin-top:6px}
+.hero svg{display:block;width:calc(100% + 40px);height:150px;margin:18px -20px 0}
+.hrs{display:flex;justify-content:space-between;font-size:13px;position:absolute;left:20px;right:20px;bottom:6px}
+nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;padding:8px 2px;font-size:13px;color:var(--mut);display:grid;justify-items:center;gap:2px;min-height:60px}
+nav button[aria-current=page]{color:var(--heart)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.livebox{background:var(--none);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 20px 0;overflow:hidden}
+.livebox .bpm{font-size:136px;line-height:1;font-weight:800;letter-spacing:-6px;font-variant-numeric:tabular-nums}
+.livebox svg{display:block;width:calc(100% + 40px);margin:12px -20px 0;height:120px}
+.livebox button{background:#ffffff26;color:#fff}
+.zones{display:grid;gap:8px}.zones>div{display:grid;grid-template-columns:104px 1fr 56px;gap:10px;align-items:center;font-size:14px}
+.chart{width:100%;height:150px;display:block}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg [aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:88vh;overflow:auto;padding:22px}dialog::backdrop{background:#0009}
+dialog form>*+*,dialog .st>*+*{margin-top:14px}
+#night{position:fixed;inset:0;z-index:20;background:#000;color:#8a7a66;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}#night[hidden]{display:none}
+#night .clock{font-size:84px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}#night button{background:#1a1510;color:#c4ab8a}
+#toast{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+#demo{background:var(--heart);color:light-dark(#fff,#14252e);padding:calc(6px + env(safe-area-inset-top)) 16px 6px;display:flex;justify-content:space-between;align-items:center;font-size:14px}#demo[hidden]{display:none}#demo button{background:#0003;color:inherit}
+#demo:not([hidden])~main .hero,#demo:not([hidden])~main .livebox{padding-top:14px}
+#al{border:3px solid var(--heart)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.tri button{display:block;text-align:left;padding:0;background:none;font-weight:600;min-height:0}
+.tri .n{display:block;font-size:40px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-1px}.tri .n small{font-size:20px;letter-spacing:0}
+.tank{display:block;position:relative;height:170px;margin-top:8px;background:#ffffff1f;border-radius:6px;overflow:hidden}
+.tank i{position:absolute;inset:auto 0 0 0}.tank b{position:absolute;left:0;right:0;border-block:2px solid #fff;background:#ffffff26}
+.day svg{display:block;width:100%;height:120px}.day .hrs{position:static}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="demo" hidden><span>ข้อมูลตัวอย่าง ไม่ใช่ข้อมูลของคุณ</span><button data-a="exitdemo">ปิดตัวอย่าง</button></div>
+<main id="v"></main>
+<nav id="nav" aria-label="เมนูหลัก"></nav>
+<dialog id="dlg"></dialog>
+<dialog id="al" aria-live="assertive"></dialog>
+<div id="night" hidden><div class="clock" id="nclock"></div><div id="nhr"></div><p>กำลังจับเวลานอน</p><button data-a="wake">ตื่นแล้ว</button></div>
+<div id="toast" role="status"></div>
+<script>
+{
+'use strict';
+/* ---------- เครื่องมือทั่วไป ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const median=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),n=b.length>>1;return b.length%2?b[n]:(b[n-1]+b[n])/2};
+const p2=n=>String(n).padStart(2,'0');
+const key=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+const day0=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const shift=(k,n)=>{const d=new Date(day0(k));d.setDate(d.getDate()+n);return key(d)};
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dur=m=>m==null?'–':`${Math.floor(Math.round(m)/60)} ชม. ${Math.round(m)%60} น.`;
+const clock=s=>{s=Math.floor(s);return (s>=3600?Math.floor(s/3600)+':':'')+p2(Math.floor(s/60)%60)+':'+p2(s%60)};
+const dth=k=>new Date(day0(k)).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'});
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3200)};
+const ls={get(k){try{return JSON.parse(localStorage.getItem('chp-'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('chp-'+k):localStorage.setItem('chp-'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- ที่เก็บข้อมูลในเครื่อง (IndexedDB) ---------- */
+const STORES={min:'m',days:'d',work:'id',meta:'k'};
+const MemDB=()=>{const s={};for(const n in STORES)s[n]=new Map();return{
+  put:async(n,o)=>{s[n].set(o[STORES[n]],structuredClone(o))},all:async n=>[...s[n].values()],del:async(n,k)=>{s[n].delete(k)},
+  range:async(a,b)=>[...s.min.values()].filter(x=>x.m>=a&&x.m<b).sort((x,y)=>x.m-y.m),clear:async()=>{for(const n in s)s[n].clear()}}};
+const openIDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('cheepajon',1);
+  r.onupgradeneeded=()=>{for(const n in STORES)r.result.createObjectStore(n,{keyPath:STORES[n]})};
+  r.onerror=()=>no(r.error);
+  r.onsuccess=()=>{const d=r.result,run=(n,mode,f)=>new Promise((y,x)=>{const t=d.transaction(n,mode);const q=f(t.objectStore(n));t.oncomplete=()=>y(q?.result);t.onerror=t.onabort=()=>x(t.error)});
+    ok({put:(n,o)=>run(n,'readwrite',s=>s.put(o)),all:n=>run(n,'readonly',s=>s.getAll()),del:(n,k)=>run(n,'readwrite',s=>s.delete(k)),
+      range:(a,b)=>run('min','readonly',s=>s.getAll(IDBKeyRange.bound(a,b,false,true))),clear:async()=>{for(const n in STORES)await run(n,'readwrite',s=>s.clear())}})}});
+let db,demo=false,volatile=false,days=new Map(),work=[],P={};
+const DEFA={on:true,hi:120,lo:40,stress:true,snd:true};
+const DEFP={name:'',birth:1990,sex:'m',weight:65,max:0,goal:480,sens:40,al:DEFA};
+async function load(){
+  days=new Map((await db.all('days')).map(d=>[d.d,d]));
+  work=(await db.all('work')).sort((a,b)=>b.start-a.start);
+  P={...DEFP,...((await db.all('meta')).find(x=>x.k==='profile')?.v)};P.al={...DEFA,...P.al};
+}
+const D=k=>days.get(k)||{d:k};
+async function saveDay(k,patch){const o={...D(k),...patch};days.set(k,o);await db.put('days',o)}
+
+/* ---------- สูตรคำนวณ ---------- */
+const age=()=>new Date().getFullYear()-P.birth;
+const maxHR=()=>P.max||Math.round(208-.7*age());
+function restHR(){const a=[...days.values()].filter(d=>d.rhr).sort((x,y)=>x.d<y.d?1:-1).slice(0,14).map(d=>d.rhr);return a.length?mean(a):60}
+const reserve=(h,r)=>clamp((h-r)/Math.max(20,maxHR()-r),0,1.05);
+// ภาระต่อนาทีแบบ Banister TRIMP นับเมื่อชีพจรสูงเกิน 25% ของช่วงสำรอง
+const trimp=(h,r)=>{const x=reserve(h,r);return x<.25?0:P.sex==='f'?x*.86*Math.exp(1.67*x):x*.64*Math.exp(1.92*x)};
+const toLoad=t=>100*(1-Math.exp(-t/150));
+const kcal=h=>Math.max(1.1,h<90?0:P.sex==='f'?(-20.4022+.4472*h-.1263*P.weight+.074*age())/4.184:(-55.0969+.6309*h+.1988*P.weight+.2017*age())/4.184);
+const zone=h=>{const x=h/maxHR();return x<.5?0:x<.6?1:x<.7?2:x<.8?3:x<.9?4:5};
+const ZN=['พัก','1 เบามาก','2 เบา','3 ปานกลาง','4 หนัก','5 สูงสุด'],ZC=['#7d8c94','#5b8fb0','#3d9488','#c08a24','#dd6a3a','#c8322f'];
+// RMSSD: ตัดจังหวะที่กระโดดผิดปกติออก และไม่คำนวณข้ามช่องที่ถูกตัด
+function rmssd(rr){const s=[];for(let i=1;i<rr.length;i++){const a=rr[i-1],b=rr[i];if(a>300&&a<2000&&b>300&&b<2000&&Math.abs(a-b)<.2*a)s.push((a-b)**2)}return s.length>=15?Math.sqrt(mean(s)):null}
+function sumMin(rows){const r=restHR();let t=0,c=0,z=[0,0,0,0,0,0];for(const x of rows){t+=trimp(x.a,r);c+=kcal(x.a);z[zone(x.a)]++}return{trimp:t,load:toLoad(t),kcal:c,z,n:rows.length,avg:mean(rows.map(x=>x.a)),max:rows.length?Math.max(...rows.map(x=>x.x)):null}}
+const loadOf=k=>D(k).load??D(k).loadImp??null;
+const asleep=k=>{const s=D(k).sleep;return s?Math.max(0,(s.end-s.start)/6e4-(s.awake||0)):null};
+function need(k){let debt=0;for(let i=1;i<=3;i++){const a=asleep(shift(k,-i));if(a!=null)debt+=Math.max(0,P.goal-a)}return P.goal+(loadOf(shift(k,-1))||0)*.4+Math.min(60,debt*.2)}
+const perf=k=>{const a=asleep(k);return a==null?null:clamp(a/need(k),0,1)};
+const NB=4;
+function base(k){const h=[],r=[];for(let i=1;i<=30;i++){const d=D(shift(k,-i));if(d.hrv)h.push(Math.log(d.hrv));if(d.rhr)r.push(d.rhr)}return{h,r}}
+function ready(k){const d=D(k),b=base(k);let z=0,w=0;const have=Math.max(b.h.length,b.r.length);
+  if(d.hrv&&b.h.length>=NB){z+=.55*clamp((Math.log(d.hrv)-mean(b.h))/Math.max(.08,sd(b.h)),-3,3);w+=.55}
+  if(d.rhr&&b.r.length>=NB){z+=.25*clamp((mean(b.r)-d.rhr)/Math.max(1.5,sd(b.r)),-3,3);w+=.25}
+  if(!w)return{score:null,have,measured:!!(d.hrv||d.rhr)};
+  const p=perf(k);if(p!=null){z+=.2*clamp((p-.85)/.12,-2.5,1.2);w+=.2}
+  return{score:Math.round(clamp(100/(1+Math.exp(-(.4+1.1*z/w))),1,99)),have,measured:true}}
+const tier=s=>s==null?'none':s>=70?'good':s>=40?'mid':'low';
+const target=s=>s==null?[25,50]:s>=70?[50,75]:s>=40?[30,55]:[5,30];
+
+/* ---------- บลูทูธ: Heart Rate Service มาตรฐาน 0x180D ---------- */
+const B={dev:null,want:false,state:'off',hr:null,last:0,batt:null,rr:[],hist:[],bucket:null,simT:null};
+function parseHR(dv){const f=dv.getUint8(0);let i=1,hr;if(f&1){hr=dv.getUint16(i,true);i+=2}else hr=dv.getUint8(i++);if(f&8)i+=2;const rr=[];if(f&16)for(;i+1<dv.byteLength;i+=2)rr.push(dv.getUint16(i,true)/1.024);return{hr,rr}}
+const setState=s=>{B.state=s;if(tab==='live'||tab==='today')render()};
+async function connect(){
+  if(demo)return simulate();
+  if(!navigator.bluetooth)return help();
+  try{
+    const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']},{namePrefix:'WHOOP'}],optionalServices:['heart_rate','battery_service']});
+    if(B.dev&&B.dev!==dev){B.want=false;try{B.dev.gatt.disconnect()}catch{}}
+    B.dev=dev;B.want=true;
+    if(!dev._chp){dev._chp=1;dev.addEventListener('gattserverdisconnected',()=>{if(B.dev===dev)lost()})}
+    setState('connecting');await attach();
+  }catch(e){
+    if(B.want&&e.name!=='NotFoundError'){B.want=false;setState('off');dialog(`<div class="st"><h2>เชื่อมต่อไม่สำเร็จ</h2><p>เปิด "HR Broadcast" ในแอป WHOOP แล้วปิดแอปอื่นที่กำลังใช้ชีพจรจากสายอยู่ จากนั้นลองอีกครั้ง</p><p class="mut">${esc(e.message)}</p><button class="p w" data-a="close">ตกลง</button></div>`)}
+    else if(e.name!=='NotFoundError')toast('เปิดบลูทูธไม่ได้: '+e.message);
+  }
+}
+async function attach(){
+  const g=await B.dev.gatt.connect(),s=await g.getPrimaryService('heart_rate'),c=await s.getCharacteristic('heart_rate_measurement');
+  if(B.ch!==c){B.ch=c;c.addEventListener('characteristicvaluechanged',e=>{const x=parseHR(e.target.value);sample(x.hr,x.rr)})}
+  await c.startNotifications();setState('on');awake(true);
+  try{const b=await(await g.getPrimaryService('battery_service')).getCharacteristic('battery_level');B.batt=(await b.readValue()).getUint8(0);if(tab==='live')render()}catch{}
+}
+let retrying=false;
+async function lost(){if(!B.want||retrying)return;retrying=true;setState('retry');
+  for(let i=0;B.want;i++){await new Promise(r=>setTimeout(r,Math.min(20000,1500*(i+1))));if(!B.want)break;try{await attach();break}catch{}}
+  retrying=false}
+function disconnect(){B.want=false;clearInterval(B.simT);flush();try{B.dev?.gatt.disconnect()}catch{}B.hr=null;awake(!!ls.get('sleep')&&!demo);setState('off')}
+let lock;
+async function awake(on){try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch{}
+  try{navigator.bluetooth?.setScreenDimEnabled?.(on)}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{if(B.want||ls.get('sleep'))awake(true);if(B.want&&B.dev&&!B.dev.gatt.connected)lost();render()}});
+addEventListener('pagehide',()=>flush());
+
+function sample(hr,rr,t=Date.now()){
+  if(!(hr>=25&&hr<=240))return;
+  const dt=B.last?clamp((t-B.last)/1000,0,5):1;B.hr=hr;B.last=t;
+  if(rr.length){B.rr.push(...rr);B.rr=B.rr.slice(-180)}
+  B.hist.push([t,hr]);while(B.hist.length&&B.hist[0][0]<t-3e5)B.hist.shift();
+  const m=Math.floor(t/6e4);
+  if(B.bucket?.m!==m){flush();B.bucket={m,s:0,n:0,lo:999,x:0,rr:[],saved:0}}
+  const b=B.bucket;b.s+=hr;b.n++;b.lo=Math.min(b.lo,hr);b.x=Math.max(b.x,hr);b.rr.push(...rr);
+  if(b.n-b.saved>=12){b.saved=b.n;flush(true)}
+  if(W){W.t+=trimp(hr,W.r)*dt/60;W.k+=kcal(hr)*dt/60;W.z[zone(hr)]+=dt;W.s+=hr;W.n++;W.x=Math.max(W.x,hr);if(!demo&&W.n%10===0)ls.set('work',W)}
+  if(C){C.hr.push(hr);C.rr.push(...rr)}
+  tick();
+}
+async function flush(keep){const b=B.bucket;if(!b||!b.n)return;if(!keep)B.bucket=null;
+  const o={m:b.m,a:Math.round(b.s/b.n*10)/10,lo:b.lo,x:b.x,n:b.n},v=rmssd(b.rr);if(v)o.v=Math.round(v*10)/10;
+  try{await db.put('min',o);if(!keep){const k=key(b.m*6e4),d=day0(k)/6e4,s=sumMin(await db.range(d,d+1500).then(r=>r.filter(x=>key(x.m*6e4)===k)));const r=await rows(k),q=restHR(),vs=r.filter(x=>x.v&&reserve(x.a,q)<.25).map(x=>x.v);await saveDay(k,{load:s.load,kcal:s.kcal,avg:s.avg,max:s.max,mins:s.n,z:s.z,...(vs.length>=20?{vm:median(vs)}:{})});await detect(k,r);await watch(o);if(tab==='today')render()}}
+  catch(e){toast('บันทึกไม่สำเร็จ: '+e.message)}}
+const rows=async k=>(await db.range(day0(k)/6e4,day0(k)/6e4+1500)).filter(x=>key(x.m*6e4)===k);
+
+/* ---------- จับกิจกรรมอัตโนมัติจากชีพจร ---------- */
+const AUTO='กิจกรรมที่จับได้';
+// ช่วงที่ชีพจรสูงเกินเกณฑ์รวมอย่างน้อย 10 นาที โดยยอมให้แผ่วลงได้ครั้งละไม่เกิน 5 นาที
+function segs(r){const q=restHR(),out=[];let c=null;const end=()=>{if(c&&c.b-c.a+1>=10&&c.n/(c.b-c.a+1)>=.6)out.push(c);c=null};
+  for(const x of r){if(c&&x.m-c.b>5)end();if(reserve(x.a,q)*100>=P.sens){c??={a:x.m,b:x.m,n:0};c.b=x.m;c.n++}}end();return out}
+async function detect(k,r){const d=D(k),sl=d.sleep;
+  for(const g of segs(r)){const a=g.a*6e4,b=(g.b+1)*6e4,hit=(x,y)=>a<y&&b>x;
+    if((d.skip||[]).some(x=>hit(x[0],x[1]))||(sl&&hit(sl.start,sl.end))||(W&&b>W.start))continue;
+    const o=work.filter(w=>hit(w.start,w.end));if(o.some(w=>!w.auto))continue;
+    const s=sumMin(r.filter(x=>x.m>=g.a&&x.m<=g.b)),old=o[0];
+    if(old&&old.end===b&&old.start===a)continue;
+    const w={id:old?.id||'a'+a,type:old?.type||AUTO,auto:true,start:a,end:b,load:s.load,kcal:s.kcal,avg:s.avg,max:s.max,z:s.z.map(x=>x*60)};
+    await db.put('work',w);for(const x of o.slice(1))await db.del('work',x.id);
+    work=[w,...work.filter(x=>!o.includes(x))].sort((x,y)=>y.start-x.start);
+    if(!old&&Date.now()-b<3e5)toast('จับกิจกรรมได้แล้ว แตะที่รายการเพื่อเลือกชนิด')}}
+
+/* ---------- แจ้งเตือนชีพจรและความเครียด ---------- */
+let recent=[],cool={},ackAct=false,actx;
+addEventListener('pointerdown',()=>{try{actx??=new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume()}catch{}});
+function beep(){if(!P.al.snd||!actx)return;try{for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.35;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.3)}}catch{}}
+// ค่าปกติของ HRV ระหว่างวัน: ใช้วันก่อน ๆ ถ้ายังไม่มีให้ประมาณจาก HRV ตอนเช้า
+function dayHRV(){const t=key(Date.now()),a=[],h=[];for(let i=1;i<=14;i++){const d=D(shift(t,-i));if(d.vm)a.push(d.vm);if(d.hrv)h.push(d.hrv)}return a.length?median(a):h.length>=3?median(h)*.7:null}
+async function watch(o){
+  recent=recent.filter(x=>x.m>o.m-10&&x.m!==o.m);recent.push(o);if(!P.al.on)return;
+  const l2=recent.filter(x=>x.m>o.m-2);
+  if(l2.length===2&&l2.every(x=>x.a>maxHR()+10))return fire('max',o.a);
+  if(recent.length<8)return;
+  const a=mean(recent.map(x=>x.a)),q=reserve(a,restHR()),many=f=>recent.filter(f).length>=recent.length*.8;
+  if(a<P.al.hi*.85)ackAct=false;
+  if(!W&&!ackAct&&a>=P.al.hi&&many(x=>x.a>=P.al.hi*.95))return fire('hi',a);
+  if(a<=P.al.lo&&many(x=>x.a<=P.al.lo+2))return fire('lo',a);
+  const v=recent.filter(x=>x.v).map(x=>x.v),b=dayHRV(),busy=W||sleepStart()||work.some(w=>w.end>Date.now()-12e5);
+  if(P.al.stress&&!busy&&b&&v.length>=8&&mean(v)<b*.65&&recent.every(x=>reserve(x.a,restHR())*100<Math.min(40,P.sens))&&many(x=>reserve(x.a,restHR())>=.12))return fire('stress',a)}
+const EV={hi:'ชีพจรสูงต่อเนื่อง',lo:'ชีพจรต่ำต่อเนื่อง',max:'ชีพจรเกินค่าสูงสุด',stress:'สัญญาณความเครียด'};
+const SOS='<p><b>ถ้าเจ็บหรือแน่นหน้าอก หายใจไม่ทัน หน้ามืด หรือเป็นลม โทร 1669 ทันที</b> ไม่ต้องรอดูค่าในแอป</p>';
+async function fire(k,v,test){const now=Date.now();
+  if(!test){if(now-(cool[k]||0)<({hi:30,lo:60,max:10,stress:60}[k])*6e4)return;cool[k]=now;const d=key(now);await saveDay(d,{ev:[...(D(d).ev||[]),{t:now,k,v:Math.round(v)}]})}
+  const n=Math.round(v),T={
+    hi:`<p>เฉลี่ย <b>${n}</b> ครั้ง/นาที ในช่วง 10 นาทีล่าสุด ตอนนี้กำลังออกกำลังกายอยู่ไหม</p><button class="p w" data-a="actyes">ใช่ กำลังออกแรง</button><button class="w" data-a="actno">ไม่ใช่ ฉันอยู่นิ่ง ๆ</button>${SOS}`,
+    lo:`<p>เฉลี่ย <b>${n}</b> ครั้ง/นาที ในช่วง 10 นาทีล่าสุด พบได้ปกติตอนหลับหรือในคนที่ฟิตมาก ถ้าเกิดตอนตื่นและรู้สึกไม่ปกติ ควรพบแพทย์</p>${SOS}<button class="p w" data-a="alclose">รับทราบ</button>`,
+    max:`<p>ขึ้นไปถึง <b>${n}</b> ครั้ง/นาที สูงกว่าค่าสูงสุดที่ตั้งไว้ (${maxHR()}) ผ่อนแรงหรือหยุดพัก แล้วเช็กว่าสายกระชับ เพราะสายหลวมก็ทำให้อ่านผิดได้</p>${SOS}<button class="p w" data-a="alclose">รับทราบ</button>`,
+    stress:`<p>ชีพจรสูงกว่าตอนพักและ HRV ต่ำกว่าปกติของคุณต่อเนื่อง 10 นาที อาจเกิดจากความเครียด คาเฟอีน อากาศร้อน หรือไม่สบาย</p><p>ลองหายใจเข้า 4 วินาที ออก 6 วินาที สัก 2–3 นาที</p><button class="p w" data-a="alclose">รับทราบ</button>`}[k];
+  $('al').innerHTML=`<div class="st"><h2>${test?'ทดสอบ: ':''}${EV[k]}</h2>${T}</div>`;if(!$('al').open)$('al').showModal();beep()}
+async function actNo(){const now=Date.now(),k=key(now),r=[now-12*6e4,now+6e4],gone=work.filter(w=>w.auto&&w.end>r[0]&&w.start<r[1]);
+  await saveDay(k,{skip:[...(D(k).skip||[]),r]});for(const w of gone)await db.del('work',w.id);work=work.filter(w=>!gone.includes(w));
+  $('al').innerHTML=`<div class="st"><h2>นั่งพักก่อน</h2><p>จิบน้ำ หายใจช้า ๆ แล้ววัดใหม่ใน 10 นาที ถ้าชีพจรขณะพักยังสูง หรือเกิดซ้ำบ่อย ควรพบแพทย์</p>${SOS}<button class="p w" data-a="alclose">รับทราบ</button></div>`;render()}
+
+/* ---------- ออกกำลังกาย / วัดตอนเช้า / นอน ---------- */
+let W=null,C=null;
+const TYPES=['วิ่ง','เดิน','ปั่นจักรยาน','เวทเทรนนิ่ง','ว่ายน้ำ','ฟุตบอล','แบดมินตัน','มวย','โยคะ','HIIT','อื่น ๆ'];
+function startWork(type){W={type,start:Date.now(),r:restHR(),t:0,k:0,z:[0,0,0,0,0,0],s:0,n:0,x:0};if(!demo)ls.set('work',W);render()}
+async function endWork(save){const w=W;W=null;if(!demo)ls.set('work',null);
+  if(save){const o={id:'w'+w.start,type:w.type,start:w.start,end:Date.now(),load:w.n?toLoad(w.t):null,kcal:w.n?w.k:null,avg:w.n?w.s/w.n:null,max:w.x||null,z:w.z};await db.put('work',o);work.unshift(o);toast('บันทึกการออกกำลังกายแล้ว')}render()}
+function startCheck(){if(!live())return toast('เชื่อมต่อสายและรอให้ชีพจรขึ้นก่อน');C={t:Date.now(),hr:[],rr:[]};
+  dialog(`<div class="st" style="text-align:center"><h2>วัด Recovery ตอนเช้า</h2><p>นอนหรือนั่งนิ่ง ๆ หายใจตามปกติ</p><div class="big" id="cT" style="font-size:72px">2:00</div><p id="cH" class="mut"></p><button data-a="cancelcheck">ยกเลิก</button></div>`)}
+async function endCheck(){const c=C;C=null;const h=c.hr.slice(Math.floor(c.hr.length/4)),v=rmssd(c.rr);
+  if(h.length<40){dialog('<div class="st"><h2>ข้อมูลไม่พอ</h2><p>สัญญาณขาดช่วงระหว่างวัด ขยับสายให้กระชับแล้วลองอีกครั้ง</p><button class="p w" data-a="close">ตกลง</button></div>');return}
+  const o={rhr:Math.round(mean(h))};if(v)o.hrv=Math.round(v);await saveDay(key(Date.now()),o);
+  dialog(`<div class="st"><h2>บันทึกแล้ว</h2><div class="g2"><div><div class="big">${o.rhr}</div><span class="mut">ชีพจรขณะพัก (ครั้ง/นาที)</span></div><div><div class="big">${o.hrv??'–'}</div><span class="mut">HRV (มิลลิวินาที)</span></div></div>${v?'':'<p>สายไม่ได้ส่งช่วงห่างระหว่างจังหวะหัวใจมา จึงคำนวณ HRV ไม่ได้ Recovery จะใช้ชีพจรขณะพักกับการนอนแทน</p>'}<button class="p w" data-a="close">ดูผลวันนี้</button></div>`);go('today')}
+let demoSleep=null;
+const sleepStart=()=>demo?demoSleep:ls.get('sleep');
+function bed(){const t=Date.now();if(demo)demoSleep=t;else ls.set('sleep',t);awake(true);$('night').hidden=false;tick()}
+async function wake(){const s=sleepStart(),e=Date.now();if(demo)demoSleep=null;else ls.set('sleep',null);$('night').hidden=true;if(!B.want)awake(false);
+  if(!s||e-s<18e5){toast('สั้นกว่า 30 นาที จึงไม่ได้บันทึก');return render()}
+  await flush(true);const r=await db.range(Math.floor(s/6e4),Math.ceil(e/6e4)),o={sleep:{start:s,end:e,awake:0}};
+  if(r.length>=60){const n=analyse(r);o.sleep.awake=n.awake;o.sleep.rec=r.length;o.rhr=n.rhr;if(n.hrv)o.hrv=n.hrv}
+  await saveDay(key(e),o);go('sleep')}
+function analyse(r){const a=r.map(x=>x.a),md=median(a),w=[];for(let i=0;i+5<=a.length;i++)w.push(mean(a.slice(i,i+5)));const v=r.filter(x=>x.v).map(x=>x.v);
+  return{awake:a.filter(x=>x>md+12).length,rhr:Math.round(Math.min(...w)),hrv:v.length>=20?Math.round(median(v)):null}}
+
+/* ---------- วาดกราฟ ---------- */
+function ridge(pts,x0,x1,h,fill){if(!pts.length)return'';const lo=40,hi=Math.max(130,...pts.map(p=>p[1]))+5,X=t=>((t-x0)/(x1-x0)*1000).toFixed(1),Y=v=>(h-clamp((v-lo)/(hi-lo),.03,1)*h).toFixed(1);
+  const gap=(x1-x0)/40;let out='',seg=[];const end=()=>{if(seg.length>1)out+=`<path fill="${fill}" d="M${X(seg[0][0])},${h}L${seg.map(p=>X(p[0])+','+Y(p[1])).join('L')}L${X(seg.at(-1)[0])},${h}Z"/>`;seg=[]};
+  for(const p of pts){if(seg.length&&p[0]-seg.at(-1)[0]>gap)end();seg.push(p)}end();return out}
+function trend(vals,color,fmt){const w=640,h=150,ok=vals.map((v,i)=>[i,v[1]]).filter(p=>p[1]!=null);if(ok.length<2)return'<p class="mut">ต้องมีข้อมูลอย่างน้อย 2 วัน</p>';
+  const ys=ok.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo||4)*.15,X=i=>(6+i/(vals.length-1)*(w-12)).toFixed(1),Y=v=>(h-8-(v-lo+pad)/(hi-lo+2*pad)*(h-16)).toFixed(1),m=mean(ys);
+  return`<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="ต่ำสุด ${fmt(lo)} สูงสุด ${fmt(hi)}"><line x1="0" x2="${w}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--mut)" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${ok.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/></svg><div class="row mut num"><span>${dth(vals[0][0])}</span><span>ต่ำสุด ${fmt(lo)} · สูงสุด ${fmt(hi)}</span><span>${dth(vals.at(-1)[0])}</span></div>`}
+const zones=z=>{const t=z.reduce((a,b)=>a+b,0)||1;return`<div class="zones">${[5,4,3,2,1,0].map(i=>`<div><span>${i?'โซน ':''}${ZN[i]}</span><div class="bar"><i style="width:${z[i]/t*100}%;background:${ZC[i]}"></i></div><span class="num">${Math.round(z[i]/t*100)}%</span></div>`).join('')}</div>`};
+
+/* ---------- หน้าจอ ---------- */
+let tab='today',cur=key(Date.now()),span=30,seq=0;
+const live=()=>B.state==='on'&&B.hr&&Date.now()-B.last<8000;
+const TABS=[['today','วันนี้','<path d="M3 17l5-7 4 4 4-8 5 11"/><path d="M3 21h18"/>'],['live','สด','<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/>'],['sleep','Sleep','<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z"/>'],['trend','แนวโน้ม','<path d="M4 20V10M10 20V4M16 20v-8M21 20H2"/>'],['me','ฉัน','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>']];
+function nav(){$('nav').innerHTML=TABS.map(([k,n,i])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${n}</button>`).join('')}
+function go(t){tab=t;render();scrollTo(0,0)}
+async function render(){const s=++seq,h=await({today,live:liveV,sleep:sleepV,trend:trendV,me}[tab])();if(s!==seq)return;$('v').innerHTML=h;nav();$('demo').hidden=!demo;tick()}
+
+async function today(){
+  const k=cur,d=D(k),r=ready(k),now=k===key(Date.now()),rs=await rows(k),t=tier(r.score),L=loadOf(k),[a,b]=target(r.score),pf=perf(k),z=day0(k);
+  const ws=work.filter(w=>key(w.start)===k),bs=base(k),hb=bs.h.length?Math.exp(mean(bs.h)):null,rb=mean(bs.r);
+  const hd=r.score==null?(r.measured?`Recovery กำลังเรียนรู้ค่าปกติของคุณ ${Math.min(r.have,NB)}/${NB} วัน`:now?'วัด Recovery เช้านี้ ใช้เวลา 2 นาที':'ไม่มีข้อมูล Recovery'):{good:'ร่างกายพร้อม รับงานหนักได้',mid:'พร้อมปานกลาง ออกแรงพอดี ๆ',low:'ร่างกายล้า ควรพักฟื้น'}[t];
+  const say=L==null?'':L<a?`Strain ยังเพิ่มได้ถึง ${a}–${b}`:L>b?'Strain เกินช่วงที่แนะนำแล้ว':'Strain อยู่ในช่วงพอดี';
+  const tk=(id,n,v,u,c,m='')=>`<button data-a="jump" data-v="${id}"><span>${n}</span><span class="n">${v==null?'–':Math.round(v)}${v==null?'':u}</span><span class="tank"><i style="height:${v||0}%;background:${c}"></i>${m}</span></button>`;
+  return`<div class="hero" style="background:var(--none);padding-bottom:24px"><div class="row"><button data-a="day" data-v="-1" aria-label="วันก่อนหน้า">‹</button><strong>${now?'วันนี้':dth(k)}</strong><button data-a="day" data-v="1" aria-label="วันถัดไป" ${now?'disabled':''}>›</button></div>
+  <div class="tri">${tk('sS','Sleep',pf==null?null:pf*100,'<small>%</small>','#6fc6ea')}${tk('sR','Recovery',r.score,'<small>%</small>',{good:'#3dba8c',mid:'#f3c742',low:'#e5486a',none:'#888'}[t])}${tk('sT','Strain',L,'','#ff8f3f',`<b style="bottom:${a}%;height:${b-a}%"></b>`)}</div>
+  <h1 style="margin-top:18px">${hd}</h1><p>${say}</p>${now?`<p><button data-a="${live()?'check':'connect'}">${live()?(d.rhr?'วัด Recovery ใหม่':'วัด Recovery 2 นาที'):'เชื่อมต่อสายรัด'}</button></p>`:''}</div>
+  ${!demo&&!days.size?`<section><h2>เริ่มใช้งาน</h2><p>1. เปิด HR Broadcast ในแอป WHOOP<br>2. กดเชื่อมต่อสายรัด แล้วเลือกชื่อสายของคุณ<br>3. ใส่ปีเกิด เพศ และน้ำหนักในหน้า "ฉัน" เพื่อให้คำนวณแม่นขึ้น</p><div class="row wrap"><button class="p" data-a="connect">เชื่อมต่อสายรัด</button><button data-a="demo">ลองดูด้วยข้อมูลตัวอย่าง</button></div></section>`:''}
+  ${d.ev?.length?`<section><h2>การแจ้งเตือน</h2><div class="list num">${[...d.ev].reverse().map(e=>`<div><span><b>${EV[e.k]||''}</b><br><span class="mut">${hm(e.t)}</span></span><span>เฉลี่ย ${e.v}</span></div>`).join('')}</div></section>`:''}
+  <section id="sS"><div class="row"><h2>Sleep</h2><span class="big">${pf==null?'–':Math.round(pf*100)+'%'}</span></div><p>${pf==null?'ยังไม่มีข้อมูล':'หลับ '+dur(asleep(k))} · ร่างกายต้องการ ${dur(need(k))}</p><button data-a="editsleep">${d.sleep?'แก้เวลานอน':'กรอกเวลานอน'}</button></section>
+  <section id="sR"><div class="row"><h2>Recovery</h2><span class="big">${r.score==null?'–':r.score+'%'}</span></div><div class="list num"><div><span>HRV</span><b>${d.hrv?d.hrv+' ms':'–'}${d.hrv&&hb?` · ปกติ ${Math.round(hb)}`:''}</b></div><div><span>ชีพจรขณะพัก</span><b>${d.rhr??'–'}${d.rhr&&rb?` · ปกติ ${Math.round(rb)}`:''}</b></div></div><button data-a="editvals">แก้ค่า</button></section>
+  <section id="sT"><div class="row"><h2>Strain</h2><span class="big">${L==null?'–':Math.round(L)}</span></div><p class="mut">ช่วงที่แนะนำ ${a}–${b} จาก 100</p><div class="day"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="ชีพจรตลอดวัน">${rs.length?ridge(rs.map(x=>[x.m*6e4,x.a]),z,z+864e5,120,'var(--heart)'):'<path d="M0 119H1000" stroke="var(--line)"/>'}</svg><div class="hrs num mut"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
+  <div class="list num"><div><span>ชีพจรเฉลี่ย / สูงสุด</span><b>${d.avg?Math.round(d.avg):'–'} / ${d.max??'–'}</b></div><div><span>พลังงานขณะบันทึก</span><b>${d.kcal?Math.round(d.kcal).toLocaleString()+' kcal':'–'}</b></div><div><span>เวลาที่บันทึก</span><b>${d.mins?dur(d.mins):'–'}</b></div></div>
+  <h3>กิจกรรม</h3>${ws.length?`<div class="list">${ws.map(workRow).join('')}</div>`:'<p class="mut">ยังไม่มี แอปจะจับให้เองเมื่อชีพจรสูงต่อเนื่อง 10 นาทีขณะเชื่อมต่ออยู่</p>'}</section>`}
+const workRow=w=>`<div><span><b>${esc(w.type)}</b><br><span class="mut num">${dth(key(w.start))} ${hm(w.start)} · ${dur((w.end-w.start)/6e4)}</span></span><button data-a="work" data-v="${esc(w.id)}">${w.type===AUTO?'เลือกชนิด':w.load==null?'ดู':'Strain '+Math.round(w.load)}</button></div>`;
+
+async function liveV(){
+  const st={off:'ยังไม่ได้เชื่อมต่อ',connecting:'กำลังเชื่อมต่อ…',on:'เชื่อมต่อแล้ว',retry:'สัญญาณหลุด กำลังต่อใหม่…'}[B.state];
+  return`<div class="livebox"><div class="row"><span>${st}${B.batt!=null&&B.state==='on'?' · แบต '+B.batt+'%':''}</span>${B.state==='off'?'<button data-a="connect">เชื่อมต่อ</button>':'<button data-a="disconnect">ตัดการเชื่อมต่อ</button>'}</div><div class="bpm" id="lH">–</div><div class="row"><span id="lZ">ครั้ง/นาที</span><span id="lV"></span></div><svg id="lS" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  ${W?`<section><div class="row"><h2>${esc(W.type)}</h2><span class="big" id="wT"></span></div><div class="g2"><div><div class="big" id="wL"></div><span class="mut">Strain</span></div><div><div class="big" id="wK"></div><span class="mut">kcal</span></div></div><div id="wZ"></div><button class="p w" data-a="endwork">จบและบันทึก</button><button class="w danger" data-a="dropwork" data-sure="แตะอีกครั้งเพื่อทิ้ง">ทิ้งรายการนี้</button></section>`
+  :`<section><h2>เริ่มออกกำลังกาย</h2><div class="row wrap" style="justify-content:flex-start">${TYPES.map(t=>`<button data-a="startwork" data-v="${t}">${t}</button>`).join('')}</div></section>`}
+  <section><h2>วัด Recovery</h2><p>วัดหลังตื่นนอนทุกเช้าในท่าเดิม ใช้เวลา 2 นาที</p><button class="p" data-a="check">เริ่มวัด</button></section>
+  <section><p class="mut">การบันทึก จับกิจกรรม และแจ้งเตือนทำงานขณะเปิดแอปนี้ค้างไว้เท่านั้น ถ้าล็อกจอหรือสลับแอป iPhone จะหยุดรับชีพจรจนกว่าจะกลับมา</p></section>`}
+
+async function sleepV(){
+  const k=key(Date.now()),d=D(k),s=d.sleep,rs=s?await db.range(Math.floor(s.start/6e4),Math.ceil(s.end/6e4)):[],on=sleepStart();
+  const w=[];for(let i=6;i>=0;i--){const q=shift(k,-i);w.push([q,asleep(q),need(q)])}const mx=Math.max(600,...w.map(x=>x[1]||0));
+  return`<div class="hero" style="background:var(--none)"><h1 style="padding-top:12px">${s?'เมื่อคืนหลับ '+dur(asleep(k)):'ยังไม่มีข้อมูลเมื่อคืน'}</h1><p>${s?`${hm(s.start)} ถึง ${hm(s.end)} · ได้ ${Math.round(perf(k)*100)}% ของที่ต้องการ`:'กด "เข้านอน" ก่อนนอน หรือกรอกเวลาเอง'}</p>
+  <svg viewBox="0 0 1000 150" preserveAspectRatio="none" role="img" aria-label="ชีพจรระหว่างหลับ">${rs.length?ridge(rs.map(x=>[x.m*6e4,x.a]),s.start,s.end,150,'#ffffff59'):'<path d="M0 149H1000" stroke="#ffffff80"/>'}</svg></div>
+  <section><h2>คืนนี้</h2><p>ควรนอน <b>${dur(need(shift(k,1)))}</b> คิดจากเป้าหมาย Strain วันนี้ และชั่วโมงที่ค้าง 3 วัน</p><div class="row wrap"><button class="p" data-a="bed">${on?'กลับไปหน้านอน':'เข้านอน'}</button><button data-a="editsleep" data-v="${k}">${s?'แก้':'กรอก'}เวลานอนเมื่อคืน</button></div><p class="mut">ถ้าต้องการชีพจรทั้งคืน ให้เชื่อมต่อสาย เสียบชาร์จ และเปิดหน้านี้ค้างไว้ หน้าจอจะเป็นสีดำ ถ้าไม่ทำก็ยังจับเวลานอนได้ตามปกติ</p></section>
+  <section><h2>7 คืนล่าสุด</h2><div class="zones num">${w.map(([q,a,n])=>`<div style="grid-template-columns:112px 1fr 92px"><span>${dth(q)}</span><div class="bar s"><i style="width:${(a||0)/mx*100}%"></i></div><span>${a==null?'–':dur(a)}</span></div>`).join('')}</div></section>
+  ${s?`<section><h2>รายละเอียด</h2><div class="list num"><div><span>อยู่บนเตียง</span><b>${dur((s.end-s.start)/6e4)}</b></div><div><span>ช่วงตื่น</span><b>${dur(s.awake||0)}</b></div><div><span>ชีพจรต่ำสุด</span><b>${rs.length?Math.min(...rs.map(x=>x.lo)):'–'}</b></div><div><span>HRV</span><b>${d.hrv??'–'}</b></div></div><p class="mut">ช่วงตื่นประเมินจากชีพจรที่สูงขึ้น แอปนี้ไม่แยกหลับลึกหรือ REM เพราะชีพจรอย่างเดียวบอกได้ไม่แม่น</p></section>`:''}`}
+
+async function trendV(){const k=key(Date.now()),ks=[];for(let i=span-1;i>=0;i--)ks.push(shift(k,-i));const S=f=>ks.map(q=>[q,f(q)]),n=v=>String(Math.round(v));
+  const G=[['Sleep (ชั่วโมง)',S(q=>{const a=asleep(q);return a==null?null:a/60}),'#2c8ebc',v=>v.toFixed(1)],['Recovery',S(q=>ready(q).score),'light-dark(#14775a,#4fb3a0)',v=>n(v)+'%'],['Strain',S(loadOf),'var(--heart)',n],['HRV (ms)',S(q=>D(q).hrv??null),'#2c8ebc',n],['ชีพจรขณะพัก (ครั้ง/นาที)',S(q=>D(q).rhr??null),'#c08a24',n]];
+  return`<section style="padding-top:calc(24px + env(safe-area-inset-top))"><h1 style="font-size:32px">แนวโน้ม</h1><div class="seg">${[7,30,90].map(x=>`<button data-a="span" data-v="${x}" aria-pressed="${x===span}">${x} วัน</button>`).join('')}</div></section>${G.map(([t,v,c,f])=>{const o=v.filter(x=>x[1]!=null).map(x=>x[1]);return`<section><div class="row"><h2>${t}</h2><span class="num">เฉลี่ย <b>${o.length?f(mean(o)):'–'}</b></span></div>${trend(v,c,f)}</section>`}).join('')}
+  <section><h2>กิจกรรมทั้งหมด</h2>${work.length?`<div class="list">${work.slice(0,40).map(workRow).join('')}</div>`:'<p class="mut">ยังไม่มีกิจกรรม</p>'}</section>`}
+
+async function me(){return`<section style="padding-top:calc(24px + env(safe-area-inset-top))"><h1 style="font-size:32px">${P.name?esc(P.name):'ฉัน'}</h1><form id="fp" class="g2">
+  <label>ชื่อ<input id="pn" value="${esc(P.name)}" autocomplete="off"></label><label>ปีเกิด (ค.ศ. หรือ พ.ศ.)<input id="pb" type="number" inputmode="numeric" value="${P.birth}"></label>
+  <label>เพศ (ใช้ในสูตร)<select id="ps"><option value="m">ชาย</option><option value="f" ${P.sex==='f'?'selected':''}>หญิง</option></select></label><label>น้ำหนัก (กก.)<input id="pw" type="number" inputmode="decimal" step="0.1" value="${P.weight}"></label>
+  <label>ชีพจรสูงสุด (ว่าง = ${Math.round(208-.7*age())})<input id="px" type="number" inputmode="numeric" value="${P.max||''}"></label><label>เป้าหมายนอน (ชม.)<input id="pg" type="number" inputmode="decimal" step="0.25" value="${P.goal/60}"></label>
+  <label style="grid-column:1/-1">จับกิจกรรมอัตโนมัติเมื่อชีพจรถึง<select id="pe">${[[30,'ไว รวมเดินเร็ว'],[40,'ปกติ'],[50,'เฉพาะออกแรงหนัก']].map(([v,t])=>`<option value="${v}" ${P.sens===v?'selected':''}>${Math.round(restHR()+(maxHR()-restHR())*v/100)} ครั้ง/นาที (${t})</option>`).join('')}</select></label><button class="p" style="grid-column:1/-1">บันทึก</button></form></section>
+  <section><h2>แจ้งเตือน</h2><form id="fa"><div class="list">${[['ao','เปิดการแจ้งเตือน',P.al.on],['as','เตือนสัญญาณความเครียด',P.al.stress],['ab','เสียงเตือน',P.al.snd]].map(([i,t,v])=>`<div><label for="${i}" style="font-size:16px;color:var(--ink);flex:1">${t}</label><input type="checkbox" id="${i}" ${v?'checked':''}></div>`).join('')}</div><div class="g2"><label>เตือนเมื่อสูงกว่า<input id="ah" type="number" inputmode="numeric" value="${P.al.hi}"></label><label>เตือนเมื่อต่ำกว่า<input id="al2" type="number" inputmode="numeric" value="${P.al.lo}"></label></div><div class="row wrap" style="justify-content:flex-start;margin-top:12px"><button class="p">บันทึก</button><button type="button" data-a="testal">ทดสอบ</button></div></form><p class="mut">เตือนเมื่อค่าผิดปกติต่อเนื่อง 10 นาที และต้องเปิดหน้าแอปค้างไว้ เสียงจะไม่ดังถ้าเปิดโหมดเงียบ แอปเห็นแค่ชีพจร จึงตรวจหัวใจเต้นผิดจังหวะหรือหัวใจวายไม่ได้ ไม่มีการเตือนไม่ได้แปลว่าปกติ</p><p class="mut">${dayHRV()?'การเตือนความเครียดพร้อมทำงานเมื่อสายส่ง HRV มา':'การเตือนความเครียดกำลังเรียนรู้ค่าปกติ จะเริ่มหลังใช้งานอย่างน้อย 1 วัน'}</p></section>
+  <section><h2>ข้อมูลของคุณ</h2><p>ทุกอย่างอยู่ใน iPhone เครื่องนี้ ไม่มีเซิร์ฟเวอร์และไม่มีบัญชี ถ้าลบ Bluefy หรือล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย ควรสำรองไว้เป็นระยะ</p><div class="row wrap" style="justify-content:flex-start"><button data-a="backup">สำรองข้อมูล</button><button data-a="pick" data-v="fr">กู้คืนจากไฟล์</button><button data-a="pick" data-v="fw">นำเข้า CSV จาก WHOOP</button></div><input type="file" id="fr" accept=".json,application/json" hidden><input type="file" id="fw" accept=".csv,text/csv" multiple hidden><p class="mut">CSV: ขอส่งออกข้อมูลในแอป WHOOP แตกไฟล์ zip แล้วเลือก physiological_cycles.csv และ workouts.csv</p></section>
+  <section><h2>แชร์ให้คนใกล้ตัว</h2><p>ส่งลิงก์นี้ แล้วให้เปิดใน Bluefy ข้อมูลของแต่ละคนแยกกันในเครื่องตัวเอง</p><button data-a="copylink">คัดลอกลิงก์แอป</button> <button data-a="help">วิธีติดตั้ง</button></section>
+  <section><h2>คำนวณอย่างไร</h2><p class="mut">Recovery เทียบ HRV ชีพจรขณะพัก และการนอนกับค่าปกติ 30 วันของคุณเอง Strain ใช้สูตร TRIMP สเกล 0–100 พลังงานใช้สูตร Keytel ตัวเลขจึงไม่ตรงกับแอป WHOOP แอปนี้ไม่เกี่ยวข้องกับ WHOOP และไม่ใช่เครื่องมือแพทย์ ห้ามใช้วินิจฉัยโรค</p></section>
+  <section>${demo?'':'<button data-a="demo">เปิดข้อมูลตัวอย่าง</button> '}<button class="danger" data-a="wipe" data-sure="แตะอีกครั้งเพื่อลบถาวร">ลบข้อมูลทั้งหมด</button></section>`}
+
+let lastS=0;
+function tick(){const now=Date.now(),ok=live();
+  if(tab==='live'&&$('lH')){$('lH').textContent=ok?B.hr:'–';$('lZ').textContent=ok?(zone(B.hr)?'โซน ':'')+ZN[zone(B.hr)]+' · ครั้ง/นาที':B.state==='on'?'รอสัญญาณ ตรวจว่าสายกระชับและเปิด HR Broadcast อยู่':'ครั้ง/นาที';const v=ok?rmssd(B.rr):null;$('lV').textContent=v?'HRV สด '+Math.round(v):'';
+    $('lS').innerHTML=ridge(B.hist,now-3e5,now,120,'#ff8f3f');
+    if(W&&$('wT')){$('wT').textContent=clock((now-W.start)/1000);$('wL').textContent=W.n?Math.round(toLoad(W.t)):'–';$('wK').textContent=W.n?Math.round(W.k):'–';if(now-lastS>4000||!$('wZ').innerHTML){lastS=now;$('wZ').innerHTML=zones(W.z)}}}
+  if(C){const l=120-(now-C.t)/1000;if($('cT')){$('cT').textContent=clock(Math.max(0,l)).replace(/^0/,'');$('cH').textContent=ok?`ชีพจร ${B.hr}`:'สัญญาณขาด'}if(l<=0)endCheck()}
+  if(!$('night').hidden){$('nclock').textContent=hm(now);$('nhr').textContent=ok?'ชีพจร '+B.hr:'ไม่ได้บันทึกชีพจร จับเวลาอย่างเดียว'}}
+let wasLive=false;setInterval(()=>{tick();const l=!!live();if(l!==wasLive){wasLive=l;if(tab==='today')render()}},1000);
+
+/* ---------- กล่องโต้ตอบ ---------- */
+const dlg=$('dlg');
+function dialog(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('close',()=>{C=null});
+function help(){dialog(`<div class="st"><h2>เปิดใน Bluefy เพื่อต่อสาย</h2><p>Safari และ Chrome บน iPhone ต่อบลูทูธจากหน้าเว็บไม่ได้ จึงต้องใช้เบราว์เซอร์ Bluefy ซึ่งโหลดฟรี</p><p>1. โหลด <a href="https://apps.apple.com/app/id1492822055">Bluefy จาก App Store</a><br>2. คัดลอกลิงก์แอปนี้ไปเปิดใน Bluefy แล้วกดบุ๊กมาร์กไว้<br>3. อนุญาตให้ใช้บลูทูธ<br>4. เปิด HR Broadcast ในแอป WHOOP แล้วกลับมากดเชื่อมต่อ</p><button class="p w" data-a="copylink">คัดลอกลิงก์แอป</button><button class="w" data-a="close">ปิด</button></div>`)}
+const iso=t=>key(t)+'T'+hm(t);
+function sleepForm(k){const s=D(k).sleep,e=s?.end??day0(k)+7*36e5,b=s?.start??e-P.goal*6e4;dialog(`<form id="fs" data-k="${k}"><h2>เวลานอน ${dth(k)}</h2><label>เข้านอน<input id="sb" type="datetime-local" value="${iso(b)}" required></label><label>ตื่น<input id="se" type="datetime-local" value="${iso(e)}" required></label><label>ตื่นกลางดึกรวม (นาที)<input id="sw" type="number" inputmode="numeric" min="0" value="${s?.awake||0}"></label><button class="p w">บันทึก</button><button type="button" class="w" data-a="close">ยกเลิก</button></form>`)}
+function valForm(k){const d=D(k);dialog(`<form id="fv" data-k="${k}"><h2>ค่าของ ${dth(k)}</h2><label>HRV (มิลลิวินาที)<input id="vh" type="number" inputmode="numeric" min="5" max="300" value="${d.hrv??''}"></label><label>ชีพจรขณะพัก (ครั้ง/นาที)<input id="vr" type="number" inputmode="numeric" min="25" max="130" value="${d.rhr??''}"></label><button class="p w">บันทึก</button><button type="button" class="w" data-a="close">ยกเลิก</button></form>`)}
+function workDlg(id){const w=work.find(x=>x.id===id);if(!w)return;dialog(`<div class="st"><h2>${esc(w.type)}</h2><label>ชนิดกิจกรรม<select id="wt" data-id="${esc(w.id)}">${[...new Set([w.type,...TYPES])].map(t=>`<option ${t===w.type?'selected':''}>${esc(t)}</option>`).join('')}</select></label><p class="mut num">${dth(key(w.start))} ${hm(w.start)}–${hm(w.end)}</p><div class="list num"><div><span>ระยะเวลา</span><b>${dur((w.end-w.start)/6e4)}</b></div><div><span>Strain</span><b>${w.load==null?'–':Math.round(w.load)}</b></div><div><span>ชีพจรเฉลี่ย / สูงสุด</span><b>${w.avg?Math.round(w.avg):'–'} / ${w.max??'–'}</b></div><div><span>พลังงาน</span><b>${w.kcal?Math.round(w.kcal)+' kcal':'–'}</b></div></div>${w.z?.some(x=>x)?zones(w.z):''}<button class="p w" data-a="close">ปิด</button><button class="w danger" data-a="delwork" data-v="${esc(w.id)}" data-sure="แตะอีกครั้งเพื่อลบ">ลบกิจกรรม</button></div>`)}
+
+/* ---------- สำรอง กู้คืน นำเข้า ---------- */
+let bk='';
+async function backup(){const o={app:'cheepajon',v:1,at:new Date().toISOString()};for(const n in STORES)o[n]=await db.all(n);bk=JSON.stringify(o);
+  dialog(`<div class="st"><h2>สำรองข้อมูล</h2><p>${days.size} วัน · ${work.length} กิจกรรม · ${(bk.length/1024).toFixed(0)} KB</p><button class="p w" data-a="sharebk">บันทึกหรือส่งไฟล์</button><button class="w" data-a="copybk">คัดลอกเป็นข้อความ</button><button class="w" data-a="close">ปิด</button></div>`)}
+async function shareBk(){const f=new File([bk],`cheepajon-${key(Date.now())}.json`,{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('ถ้าไฟล์ไม่ขึ้น ให้ใช้ปุ่มคัดลอกเป็นข้อความ')}
+const num=x=>typeof x==='number'&&isFinite(x);
+async function restore(f){try{const o=JSON.parse(await f.text());if(o.app!=='cheepajon')throw Error('ไม่ใช่ไฟล์สำรองของแอปนี้');
+  const ok={days:x=>/^\d{4}-\d\d-\d\d$/.test(x?.d),min:x=>num(x?.m)&&num(x.a),work:x=>typeof x?.id==='string'&&num(x.start)&&num(x.end),meta:x=>x?.k==='profile'&&!!x.v};
+  // แปลงตัวเลขทุกช่องให้เป็นตัวเลขจริง เพื่อไม่ให้ไฟล์แปลกปลอมใส่โค้ดเข้ามา
+  const N=x=>x==null?null:num(+x)?+x:null,clean={
+    days:x=>{const r={d:x.d};for(const q of['rhr','hrv','load','loadImp','kcal','avg','max','mins'])if(N(x[q])!=null)r[q]=N(x[q]);if(x.sleep&&N(x.sleep.start)&&N(x.sleep.end))r.sleep={start:N(x.sleep.start),end:N(x.sleep.end),awake:N(x.sleep.awake)||0};if(N(x.vm))r.vm=N(x.vm);if(Array.isArray(x.ev))r.ev=x.ev.filter(e=>N(e?.t)&&EV[e.k]).map(e=>({t:N(e.t),k:String(e.k),v:N(e.v)||0}));if(Array.isArray(x.skip))r.skip=x.skip.filter(e=>N(e?.[0])&&N(e?.[1])).map(e=>[N(e[0]),N(e[1])]);return r},
+    min:x=>{const r={m:N(x.m),a:N(x.a),lo:N(x.lo)??N(x.a),x:N(x.x)??N(x.a),n:N(x.n)||1};if(N(x.v))r.v=N(x.v);return r},
+    work:x=>({id:x.id,type:String(x.type),auto:!!x.auto,start:N(x.start),end:N(x.end),load:N(x.load),kcal:N(x.kcal),avg:N(x.avg),max:N(x.max),z:Array.isArray(x.z)&&x.z.length===6?x.z.map(q=>N(q)||0):null}),
+    meta:x=>({k:'profile',v:{name:String(x.v.name||''),birth:N(x.v.birth)||1990,sex:x.v.sex==='f'?'f':'m',weight:N(x.v.weight)||65,max:N(x.v.max)||0,goal:N(x.v.goal)||480,sens:N(x.v.sens)||40,al:{on:x.v.al?.on!==false,stress:x.v.al?.stress!==false,snd:x.v.al?.snd!==false,hi:N(x.v.al?.hi)||120,lo:N(x.v.al?.lo)||40}}})};
+  let n=0;for(const s in STORES)for(const x of o[s]||[])if(ok[s](x)){await db.put(s,clean[s](x));n++}
+  await load();toast(`กู้คืนแล้ว ${n.toLocaleString()} รายการ`);render()}catch(e){toast('กู้คืนไม่ได้: '+e.message)}}
+function csv(t){const R=[];let r=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){r.push(c);c=''}else if(x==='\n'){r.push(c);R.push(r);r=[];c=''}else if(x!=='\r')c+=x}if(c||r.length){r.push(c);R.push(r)}
+  const h=(R.shift()||[]).map(x=>x.trim().toLowerCase());return R.filter(x=>x.length>1).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
+const pick=(o,...p)=>{for(const a of p){const k=Object.keys(o).find(k=>k.startsWith(a));if(k&&o[k]!=='')return o[k]}return null};
+const when=s=>{const m=/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime():null};
+async function importWhoop(fs){let dn=0,wn=0;try{for(const f of fs)for(const o of csv(await f.text())){
+    const ws=when(pick(o,'workout start'));
+    if(ws){const we=when(pick(o,'workout end'))||ws,st=pick(o,'activity strain'),dm=(we-ws)/1000,z=[0,1,2,3,4,5].map(i=>i?(+pick(o,`hr zone ${i}`)||0)/100*dm:0);z[0]=Math.max(0,dm-z.reduce((a,b)=>a+b,0));
+      await db.put('work',{id:'w'+ws,type:pick(o,'activity name')||'อื่น ๆ',start:ws,end:we,load:st==null?null:clamp(+st/21*100,0,100),kcal:+pick(o,'energy burned')||null,avg:+pick(o,'average hr')||null,max:+pick(o,'max hr')||null,z});wn++;continue}
+    if(!('recovery score %' in o)&&!pick(o,'day strain','heart rate variability'))continue;
+    const on=when(pick(o,'sleep onset')),wk=when(pick(o,'wake onset')),k=wk?key(wk):key(when(pick(o,'cycle start'))||NaN);if(k.includes('NaN'))continue;
+    const p={},g=(q,...n)=>{const v=+pick(o,...n);if(v>0)p[q]=Math.round(v)};g('rhr','resting heart rate');g('hrv','heart rate variability');
+    if(on&&wk&&wk>on)p.sleep={start:on,end:wk,awake:+pick(o,'awake duration')||0};const st=pick(o,'day strain');if(st!=null)p.loadImp=clamp(+st/21*100,0,100);
+    if(Object.keys(p).length){await saveDay(k,p);dn++}}
+  await load();toast(dn||wn?`นำเข้า ${dn} วัน และ ${wn} กิจกรรม`:'ไม่พบข้อมูลที่รู้จักในไฟล์นี้');render()}catch(e){toast('นำเข้าไม่ได้: '+e.message)}}
+
+/* ---------- ข้อมูลตัวอย่าง ---------- */
+async function startDemo(){disconnect();demo=true;db=MemDB();W=null;recent=[];cool={};await db.put('meta',{k:'profile',v:{...DEFP,name:'ตัวอย่าง'}});await load();
+  let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,g=()=>R()+R()+R()-1.5,T=key(Date.now()),now=Date.now();
+  for(let i=45;i>=0;i--){const k=shift(T,-i),z=day0(k),al=R()<.22,st=R()<.3,wo=R()<.55,f=(al?-1:0)+(st?-.4:0)+g()*.7,end=z+(6.6+g()*.4)*36e5,start=end-(7.4+g()*.8-(al?.7:0))*36e5;
+    const o={d:k,hrv:Math.round(62*Math.exp(.16*f)),rhr:Math.round(55-2.4*f),sleep:{start,end,awake:Math.round(12+R()*30)},vm:42,load:18+R()*14+(wo?28+R()*18:0),kcal:900+R()*900,avg:72+g()*5,max:Math.round(wo?165+R()*15:118+R()*10),mins:880};
+    if(i===0){if(end>now){delete o.sleep;delete o.hrv;delete o.rhr}if(z+10.700*36e5<now)o.ev=[{t:z+10.700*36e5,k:'stress',v:88}];o.load=now>z+7.800*36e5?24:2}await db.put('days',o);
+    const ws=z+17.500*36e5;if(i>1&&wo)await db.put('work',{id:'w'+ws,type:TYPES[Math.floor(R()*6)],start:ws,end:ws+(35+R()*25)*6e4,load:o.load*.8,kcal:320+R()*250,avg:138+g()*8,max:o.max,z:[60,240,600,900,540,120].map(x=>x*(.6+R()))});
+    if(i<2)for(let m=z/6e4;m<z/6e4+1440&&m*6e4<now;m++){const t=m*6e4,h=(t-z)/36e5,a=(h<6.6||h>23?56+Math.sin(h*2)*3:74+Math.sin(h*1.7)*9+(h>7&&h<7.700?70:0))+g()*4;await db.put('min',{m,a:Math.round(a),lo:Math.round(a-3),x:Math.round(a+4),n:50})}}
+  await load();for(const k of[shift(T,-1),T])await detect(k,await rows(k));cur=T;go('today');simulate()}
+function simulate(){clearInterval(B.simT);B.want=true;B.batt=78;B.last=0;let h=72;setState('on');B.simT=setInterval(()=>{const g=W?142:C?57:74;h+=(g-h)*.06+(Math.random()-.5)*3;const r=6e4/h;sample(Math.round(h),[r+(Math.random()-.5)*70])},1000)}
+async function exitDemo(){disconnect();demo=false;demoSleep=null;recent=[];cool={};W=ls.get('work');B.batt=null;B.hist=[];B.rr=[];B.bucket=null;try{db=await openIDB()}catch{db=MemDB();volatile=true}await load();go('today')}
+
+/* ---------- เหตุการณ์ ---------- */
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('คัดลอกไม่ได้ ลองกดค้างที่แถบที่อยู่แทน')}};
+const A={tab:v=>{if(v==='today')cur=key(Date.now());go(v)},day:v=>{const n=shift(cur,+v);if(n<=key(Date.now())){cur=n;render()}},connect,disconnect,check:startCheck,cancelcheck:()=>{C=null;dlg.close()},close:()=>dlg.close(),
+  startwork:startWork,endwork:()=>endWork(true),dropwork:()=>endWork(false),bed:()=>{if(sleepStart()){$('night').hidden=false;tick()}else bed()},wake,editsleep:v=>sleepForm(v||cur),editvals:()=>valForm(cur),work:workDlg,
+  jump:v=>$(v).scrollIntoView({behavior:'smooth'}),testal:()=>fire('stress',90,true),alclose:()=>$('al').close(),actyes:()=>{ackAct=true;$('al').close()},actno:actNo,
+  delwork:async v=>{const g=work.find(w=>w.id===v);if(g?.auto){const k=key(g.start);await saveDay(k,{skip:[...(D(k).skip||[]),[g.start,g.end]]})}await db.del('work',v);work=work.filter(w=>w.id!==v);dlg.close();render()},span:v=>{span=+v;render()},backup,sharebk:shareBk,copybk:()=>copy(bk,'คัดลอกแล้ว วางเก็บในโน้ตเป็นไฟล์ .json ได้'),pick:v=>$(v).click(),
+  copylink:()=>copy(location.href.split('#')[0],'คัดลอกลิงก์แล้ว'),help,demo:startDemo,exitdemo:exitDemo,wipe:async()=>{B.bucket=null;await db.clear();if(!demo){ls.set('work',null);ls.set('sleep',null)}W=null;await load();toast('ลบข้อมูลแล้ว');go('today')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.sure&&!b.dataset.armed){const o=b.textContent;b.dataset.armed=1;b.textContent=b.dataset.sure;setTimeout(()=>{delete b.dataset.armed;b.textContent=o},3500);return}
+  Promise.resolve(A[b.dataset.a](b.dataset.v)).catch(x=>toast('เกิดข้อผิดพลาด: '+x.message))});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='wt'){const w=work.find(x=>x.id===t.dataset.id);if(w){w.type=t.value;await db.put('work',w);dlg.querySelector('h2').textContent=w.type;toast('เปลี่ยนชนิดแล้ว');render()}}
+  else if(t.id==='fr'&&t.files[0]){await restore(t.files[0]);t.value=''}else if(t.id==='fw'&&t.files.length){await importWhoop([...t.files]);t.value=''}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='fp'){let b=+$('pb').value;if(b>2400)b-=543;const y=new Date().getFullYear();if(!(b>y-110&&b<y-4))return toast('ตรวจปีเกิดอีกครั้ง');
+    const w=+$('pw').value,g=+$('pg').value,x=+$('px').value;if(!(w>=20&&w<=300))return toast('ตรวจน้ำหนักอีกครั้ง');if(!(g>=4&&g<=12))return toast('เป้าหมายนอนต้องอยู่ระหว่าง 4–12 ชั่วโมง');if(x&&(x<100||x>230))return toast('ชีพจรสูงสุดต้องอยู่ระหว่าง 100–230');
+    P={...P,name:$('pn').value.trim(),birth:b,sex:$('ps').value,weight:w,max:x,goal:g*60,sens:+$('pe').value};await db.put('meta',{k:'profile',v:P});toast('บันทึกแล้ว');render()}
+  if(f.id==='fa'){const h=+$('ah').value,l=+$('al2').value;if(!(h>=90&&h<=200&&l>=30&&l<=60))return toast('ค่าสูงต้องอยู่ระหว่าง 90–200 และค่าต่ำ 30–60');P={...P,al:{on:$('ao').checked,stress:$('as').checked,snd:$('ab').checked,hi:h,lo:l}};await db.put('meta',{k:'profile',v:P});toast('บันทึกแล้ว');render()}
+  if(f.id==='fs'){const s=new Date($('sb').value).getTime(),n=new Date($('se').value).getTime();if(!(n>s&&n-s<864e5))return toast('เวลาตื่นต้องอยู่หลังเวลาเข้านอน ไม่เกิน 24 ชั่วโมง');await saveDay(key(n),{sleep:{start:s,end:n,awake:clamp(+$('sw').value||0,0,(n-s)/6e4)}});dlg.close();render()}
+  if(f.id==='fv'){const h=+$('vh').value,r=+$('vr').value;await saveDay(f.dataset.k,{hrv:h||undefined,rhr:r||undefined});dlg.close();render()}});
+
+/* ---------- เริ่มทำงาน ---------- */
+(async()=>{try{db=await openIDB();navigator.storage?.persist?.().catch(()=>{})}catch{db=MemDB();volatile=true}
+  await load();W=ls.get('work');for(const k of[shift(cur,-1),cur])await detect(k,await rows(k));await render();if(ls.get('sleep')){$('night').hidden=false;tick();awake(true)}
+  if(volatile)toast('เบราว์เซอร์นี้ไม่ให้เก็บข้อมูล ข้อมูลจะหายเมื่อปิดหน้า')})();
+}
+</script>
+</body>
+</html>
